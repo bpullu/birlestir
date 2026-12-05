@@ -7,19 +7,41 @@
   --accent: #22d3ee;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  /* Uygulama hissi: metin seçimi, uzun basma menüsü ve çift dokunma yakınlaştırması kapalı */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  /* Çentik, Dynamic Island ve home bar için güvenli alan boşlukları */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-.app { width: min(420px, 94vw); position: relative; }
+/* Ana ekrandan açıldığında sayfa kaymasın, uygulama gibi sabit dursun */
+@media (display-mode: standalone) {
+  body { position: fixed; inset: 0; overflow: hidden; }
+  .hint { display: none; }
+}
+
+.app { width: min(420px, 92vw); position: relative; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { margin: 0; font-size: 2rem; letter-spacing: .02em; color: var(--accent); }
@@ -86,7 +108,13 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
-button:hover { filter: brightness(1.1); }
+button {
+  font: inherit;
+  font-weight: 700;
+  transition: transform .08s ease, filter .08s ease;
+}
+button:active { transform: scale(.95); filter: brightness(.9); }
+@media (hover: hover) { button:hover { filter: brightness(1.1); } }
 
 .overlay {
   position: absolute;

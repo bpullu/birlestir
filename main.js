@@ -98,4 +98,15 @@ document.getElementById('restart').addEventListener('click', start);
 document.getElementById('overlay-restart').addEventListener('click', start);
 document.getElementById('undo').addEventListener('click', undo);
 
+if (matchMedia('(pointer: coarse)').matches) {
+  document.getElementById('hint').textContent = 'Parmağınla kaydırarak taşları hareket ettir. Aynı sayılar birleşir.';
+}
+
+// iOS'ta tahtanın dışında parmakla sürüklerken sayfanın esneyip kaymasını engelle
+document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
 start();

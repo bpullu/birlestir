@@ -10,6 +10,16 @@ Tarayıcıda çalışan, kaydırmalı bir sayı birleştirme bulmacası. Bağım
 - Tahta dolar ve birleşecek komşu kalmazsa oyun biter.
 - **Geri al** ile son 20 hamleye kadar dönebilirsin. En iyi skor tarayıcıda saklanır.
 
+## iPhone'da uygulama gibi kullanma
+
+Oyun bir web uygulaması (PWA) olarak hazırlandı. Ana ekrana eklenince tarayıcı çubukları olmadan, kendi ikonuyla tam ekran açılır ve internet olmadan da çalışır.
+
+1. Oyunun yayında olduğu adresi (HTTPS) iPhone'da **Safari** ile aç.
+2. **Paylaş** düğmesine, ardından **Ana Ekrana Ekle**'ye dokun.
+3. Ana ekrandaki **Birleştir** ikonuna dokunarak aç.
+
+> Dosyalar değiştikten sonra telefondaki eski sürümün yenilenmesi için `sw.js` içindeki `CACHE` sürümünü artır.
+
 ## Çalıştırma
 
 ES modülleri kullandığı için dosyayı doğrudan açmak yerine bir yerel sunucu başlat:
@@ -33,3 +43,6 @@ npm test             # Node 18+ yerleşik test çalıştırıcısı
 | `main.js` | Arayüz, klavye ve dokunmatik kontroller |
 | `style.css` | Görünüm |
 | `game.test.js` | Oyun mantığı testleri |
+| `manifest.webmanifest` | Uygulama adı, ikonlar, tam ekran ayarı |
+| `sw.js` | Çevrimdışı çalışma için önbellek |
+| `icons/` | Ana ekran ikonları |

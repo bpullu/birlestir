@@ -2,8 +2,21 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Birleştir</title>
+  <meta name="description" content="Kaydır ve aynı sayıları birleştir.">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- iOS: ana ekrana eklenince tam ekran uygulama gibi açılır -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Birleştir">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +28,7 @@
         <div class="score"><span>En iyi</span><strong id="best">0</strong></div>
       </div>
     </header>
-    <p class="hint">Ok tuşları / WASD veya kaydırarak taşları hareket ettir. Aynı sayılar birleşir.</p>
+    <p class="hint" id="hint">Ok tuşları / WASD veya kaydırarak taşları hareket ettir. Aynı sayılar birleşir.</p>
     <div class="board" id="board" aria-label="Oyun tahtası"></div>
     <div class="actions">
       <button id="undo" type="button">Geri al</button>
