@@ -1,11 +1,12 @@
 // Çevrimdışı çalışma için basit önbellek. Dosyalar değişince sürümü artır.
-const CACHE = 'birlestir-v4';
+const CACHE = 'birlestir-v5';
 const FILES = [
   './',
   './index.html',
   './style.css',
   './main.js',
   './game.js',
+  './feedback.js',
   './manifest.webmanifest',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

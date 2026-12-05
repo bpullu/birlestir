@@ -1,4 +1,5 @@
-import { SIZE, TARGET, newGame, move, addRandomTile, canMove, cloneGrid, hasWon } from './game.js';
+import { SIZE, TARGET, newGame, move, addRandomTile, canMove, cloneGrid, hasWon, maxTile } from './game.js';
+import { settings, setSound, setHaptic, haptic, unlockAudio, mergeSound, winSound } from './feedback.js';
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
@@ -106,6 +107,7 @@ function start() {
 }
 
 function step(direction) {
+  unlockAudio(); // iOS: ses ancak bir dokunma sırasında açılabilir
   if (!overlay.hidden) return;
   finishAnimation();
   const res = move(grid, direction);
@@ -122,6 +124,12 @@ function step(direction) {
     }
   }
   const merged = new Set(res.moves.filter((m) => m.merged).map((m) => key(...m.to)));
+  const mergedLevel = Math.max(0, ...[...merged].map((k) => { const [r, c] = k.split(",").map(Number); return Math.log2(res.grid[r][c]); }));
+  const justWon = !keepPlaying && !hasWon(grid) && hasWon(res.grid);
+
+  // Titreşim hemen (iOS yalnızca dokunma anında izin veriyor); ses birleşme anında.
+  if (justWon) haptic(2);
+  else if (merged.size) haptic(1);
 
   // 1) Mevcut taşları yeni yerlerine kaydır
   for (const m of res.moves) {
@@ -142,7 +150,9 @@ function step(direction) {
   // 2) Kayma bitince birleşen taşları göster ve yeni taşı ekle
   const fn = () => {
     renderTiles({ merged, added });
+    if (mergedLevel) mergeSound(mergedLevel);
     if (!keepPlaying && hasWon(grid)) {
+      winSound();
       showOverlay('won');
     } else if (!canMove(grid)) {
       showOverlay('over');
@@ -227,6 +237,25 @@ const onTap = (id, fn) => document.getElementById(id).addEventListener('click', 
   fn();
 });
 onTap('restart', start);
+
+// Ses ve titreşim düğmeleri
+const soundBtn = document.getElementById('toggle-sound');
+const hapticBtn = document.getElementById('toggle-haptic');
+function renderToggles() {
+  soundBtn.textContent = settings.sound ? '🔊' : '🔇';
+  soundBtn.setAttribute('aria-pressed', settings.sound);
+  soundBtn.title = settings.sound ? 'Sesi kapat' : 'Sesi aç';
+  hapticBtn.classList.toggle('off', !settings.haptic);
+  hapticBtn.setAttribute('aria-pressed', settings.haptic);
+  hapticBtn.title = settings.haptic ? 'Titreşimi kapat' : 'Titreşimi aç';
+}
+onTap('toggle-sound', () => { setSound(!settings.sound); renderToggles(); });
+onTap('toggle-haptic', () => {
+  setHaptic(!settings.haptic);
+  renderToggles();
+  haptic(1); // açınca hemen hissettir
+});
+renderToggles();
 onTap('overlay-restart', start);
 onTap('overlay-continue', () => {
   keepPlaying = true;

@@ -9,6 +9,8 @@ Tarayıcıda çalışan, kaydırmalı bir sayı birleştirme bulmacası. Bağım
 - Her hamleden sonra boş bir hücreye yeni bir taş (2 ya da 4) gelir.
 - **Hedef:** 1024 taşına ulaşmak (ilk altın taş). Ulaşınca **Devam et** ile daha yüksek skor için oynamayı sürdürebilirsin. Hedef `game.js` içindeki `TARGET` ile değiştirilebilir.
 - Tahta dolar ve birleşecek komşu kalmazsa oyun biter.
+- Taşlar birleşince ses (taş büyüdükçe ton yükselir) ve titreşim olur; kazanınca kısa bir melodi çalar. Alttaki 🔊 ve 📳 düğmeleriyle ayrı ayrı açılıp kapatılır, tercih saklanır.
+  - iPhone'da titreşim iOS 18 ve sonrasında çalışır; sessiz modda ses çalmaz.
 - **Geri al** ile son 20 hamleye kadar dönebilirsin. En iyi skor tarayıcıda saklanır.
 
 ## iPhone'da uygulama gibi kullanma
@@ -44,6 +46,7 @@ npm test             # Node 18+ yerleşik test çalıştırıcısı
 | --- | --- |
 | `game.js` | Saf oyun mantığı (kaydırma, birleştirme, hamle kontrolü) |
 | `main.js` | Arayüz, klavye ve dokunmatik kontroller |
+| `feedback.js` | Birleşme sesi ve titreşim |
 | `style.css` | Görünüm |
 | `game.test.js` | Oyun mantığı testleri |
 | `manifest.webmanifest` | Uygulama adı, ikonlar, tam ekran ayarı |
