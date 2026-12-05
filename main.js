@@ -1,15 +1,32 @@
-import { SIZE, newGame, move, addRandomTile, canMove, cloneGrid } from './game.js';
+import { SIZE, TARGET, newGame, move, addRandomTile, canMove, cloneGrid, hasWon } from './game.js';
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
 const bestEl = document.getElementById('best');
 const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlay-title');
 const overlayText = document.getElementById('overlay-text');
+const overlayContinue = document.getElementById('overlay-continue');
+const overlayRestart = document.getElementById('overlay-restart');
+document.getElementById('goal').textContent = TARGET;
 
 const BEST_KEY = 'birlestir-best';
 const SLIDE_MS = 110; // style.css'teki --slide ile aynı olmalı
 let grid, score, best = Number(localStorage.getItem(BEST_KEY)) || 0;
 let history = [];
+let keepPlaying = false; // hedefe ulaşıldıktan sonra "Devam et" seçildi mi
+
+function showOverlay(kind) {
+  const won = kind === 'won';
+  overlay.classList.toggle('won', won);
+  overlayTitle.textContent = won ? 'Kazandın!' : 'Hamle kalmadı';
+  overlayText.textContent = won
+    ? `${TARGET} taşına ulaştın — skor: ${score}`
+    : `Skor: ${score}`;
+  overlayContinue.hidden = !won;
+  overlayRestart.textContent = won ? 'Yeni oyun' : 'Tekrar oyna';
+  overlay.hidden = false;
+}
 
 // Arka plandaki boş hücreler bir kez çizilir; taşlar üstteki katmanda hareket eder.
 for (let i = 0; i < SIZE * SIZE; i++) {
@@ -83,6 +100,7 @@ function start() {
   grid = newGame();
   score = 0;
   history = [];
+  keepPlaying = false;
   overlay.hidden = true;
   render();
 }
@@ -124,9 +142,10 @@ function step(direction) {
   // 2) Kayma bitince birleşen taşları göster ve yeni taşı ekle
   const fn = () => {
     renderTiles({ merged, added });
-    if (!canMove(grid)) {
-      overlayText.textContent = `Hamle kalmadı — skor: ${score}`;
-      overlay.hidden = false;
+    if (!keepPlaying && hasWon(grid)) {
+      showOverlay('won');
+    } else if (!canMove(grid)) {
+      showOverlay('over');
     }
   };
   pending = { fn, timer: setTimeout(() => finishAnimation(), SLIDE_MS) };
@@ -154,6 +173,38 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// --- Yan çevirince dönmesin ---
+// iOS Safari ekran yönünü kilitlemeye izin vermez. Telefon yan çevrilince
+// oyunu ters yöne çevirerek telefona göre dik tutarız.
+// rotation: cihazın saat yönünün tersine kaç derece döndüğü (90 veya 270).
+let rotation = 0;
+
+// Ekranda görülen kaydırma yönü -> oyunun kendi (dik) yönü
+const ROTATED_SWIPE = {
+  90:  { left: 'up', up: 'right', right: 'down', down: 'left' },
+  270: { right: 'up', down: 'right', left: 'down', up: 'left' },
+};
+
+const isPhone = matchMedia('(pointer: coarse)').matches;
+
+function currentAngle() {
+  const a = screen.orientation?.angle ?? window.orientation ?? 0;
+  return ((a % 360) + 360) % 360;
+}
+
+function applyOrientation() {
+  const a = currentAngle();
+  const landscape = window.innerWidth > window.innerHeight;
+  rotation = isPhone && landscape && (a === 90 || a === 270) ? a : 0;
+  if (rotation) document.documentElement.dataset.rot = rotation;
+  else delete document.documentElement.dataset.rot;
+}
+
+applyOrientation();
+screen.orientation?.addEventListener('change', applyOrientation);
+window.addEventListener('orientationchange', applyOrientation);
+window.addEventListener('resize', applyOrientation);
+
 let touchStart = null;
 boardEl.addEventListener('touchstart', (e) => {
   const t = e.touches[0];
@@ -166,7 +217,8 @@ boardEl.addEventListener('touchend', (e) => {
   const dy = t.clientY - touchStart.y;
   touchStart = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
-  step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  const seen = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  step(ROTATED_SWIPE[rotation]?.[seen] ?? seen);
 });
 
 // Dokunduktan sonra odak çerçevesi kalmasın ve klavye okları butona gitmesin
@@ -176,6 +228,11 @@ const onTap = (id, fn) => document.getElementById(id).addEventListener('click', 
 });
 onTap('restart', start);
 onTap('overlay-restart', start);
+onTap('overlay-continue', () => {
+  keepPlaying = true;
+  overlay.hidden = true;
+  if (!canMove(grid)) showOverlay('over');
+});
 onTap('undo', undo);
 
 if (matchMedia('(pointer: coarse)').matches) {

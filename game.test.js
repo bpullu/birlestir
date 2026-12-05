@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slideRow, move, canMove, addRandomTile, emptyGrid } from './game.js';
+import { slideRow, move, canMove, addRandomTile, emptyGrid, hasWon, TARGET } from './game.js';
 
 const slide = (row) => {
   const { row: out, gained } = slideRow(row);
@@ -79,4 +79,14 @@ test('addRandomTile boş hücreye 2 veya 4 koyar', () => {
   const values = g.flat().filter(Boolean);
   assert.equal(values.length, 1);
   assert.ok([2, 4].includes(values[0]));
+});
+
+test('hedef taşa ulaşınca kazanılır', () => {
+  const g = emptyGrid();
+  g[2][1] = TARGET / 2;
+  assert.equal(hasWon(g), false);
+  g[2][2] = TARGET / 2;
+  const after = move(g, 'left').grid;
+  assert.equal(after[2][0], TARGET);
+  assert.equal(hasWon(after), true);
 });

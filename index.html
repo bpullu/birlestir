@@ -22,7 +22,10 @@
 <body>
   <main class="app">
     <header class="top">
-      <h1>Birleştir</h1>
+      <div class="title">
+        <h1>Birleştir</h1>
+        <p class="goal">Hedef: <strong id="goal">1024</strong></p>
+      </div>
       <div class="scores">
         <div class="score"><span>Skor</span><strong id="score">0</strong></div>
         <div class="score"><span>En iyi</span><strong id="best">0</strong></div>
@@ -35,8 +38,12 @@
       <button id="restart" type="button">Yeni oyun</button>
     </div>
     <div class="overlay" id="overlay" hidden>
-      <p id="overlay-text">Hamle kalmadı</p>
-      <button id="overlay-restart" type="button">Tekrar oyna</button>
+      <p class="overlay-title" id="overlay-title">Hamle kalmadı</p>
+      <p class="overlay-text" id="overlay-text"></p>
+      <div class="overlay-actions">
+        <button id="overlay-continue" type="button" hidden>Devam et</button>
+        <button id="overlay-restart" type="button">Tekrar oyna</button>
+      </div>
     </div>
   </main>
   <script type="module" src="main.js"></script>

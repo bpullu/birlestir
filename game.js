@@ -1,6 +1,7 @@
 // Saf oyun mantığı: DOM'a bağlı değil, test edilebilir.
 
 export const SIZE = 4;
+export const TARGET = 1024; // Kazanma hedefi: ilk altın taş
 
 export function emptyGrid(size = SIZE) {
   return Array.from({ length: size }, () => Array(size).fill(0));
@@ -94,6 +95,14 @@ export function move(grid, direction) {
   }
 
   return { grid: next, gained, moved, moves };
+}
+
+export function maxTile(grid) {
+  return Math.max(...grid.flat());
+}
+
+export function hasWon(grid, target = TARGET) {
+  return maxTile(grid) >= target;
 }
 
 export function canMove(grid) {
