@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { slideRow, move, canMove, addRandomTile, emptyGrid } from './game.js';
+
+test('slideRow birleştirir ve sola kaydırır', () => {
+  assert.deepEqual(slideRow([2, 2, 0, 0]), { row: [4, 0, 0, 0], gained: 4 });
+  assert.deepEqual(slideRow([0, 2, 0, 2]), { row: [4, 0, 0, 0], gained: 4 });
+  assert.deepEqual(slideRow([2, 2, 2, 2]), { row: [4, 4, 0, 0], gained: 8 });
+  assert.deepEqual(slideRow([4, 2, 2, 0]), { row: [4, 4, 0, 0], gained: 4 });
+  assert.deepEqual(slideRow([2, 4, 8, 16]), { row: [2, 4, 8, 16], gained: 0 });
+});
+
+test('move tüm yönlerde çalışır', () => {
+  const g = [
+    [2, 0, 0, 2],
+    [0, 0, 0, 0],
+    [2, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  assert.deepEqual(move(g, 'left').grid[0], [4, 0, 0, 0]);
+  assert.deepEqual(move(g, 'right').grid[0], [0, 0, 0, 4]);
+  assert.equal(move(g, 'up').grid[0][0], 4);
+  assert.equal(move(g, 'down').grid[3][0], 4);
+});
+
+test('hareket yoksa moved=false', () => {
+  const g = [
+    [2, 4, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  assert.equal(move(g, 'left').moved, false);
+});
+
+test('dolu ve birleşemeyen tahtada hamle yok', () => {
+  const g = [
+    [2, 4, 2, 4],
+    [4, 2, 4, 2],
+    [2, 4, 2, 4],
+    [4, 2, 4, 2],
+  ];
+  assert.equal(canMove(g), false);
+});
+
+test('addRandomTile boş hücreye 2 veya 4 koyar', () => {
+  const g = addRandomTile(emptyGrid());
+  const values = g.flat().filter(Boolean);
+  assert.equal(values.length, 1);
+  assert.ok([2, 4].includes(values[0]));
+});

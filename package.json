@@ -1,0 +1,12 @@
+{
+  "name": "birlestir",
+  "version": "0.1.0",
+  "description": "Kaydır ve aynı sayıları birleştir: tarayıcıda çalışan bir bulmaca oyunu",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

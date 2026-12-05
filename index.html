@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birleştir</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Birleştir</h1>
+      <div class="scores">
+        <div class="score"><span>Skor</span><strong id="score">0</strong></div>
+        <div class="score"><span>En iyi</span><strong id="best">0</strong></div>
+      </div>
+    </header>
+    <p class="hint">Ok tuşları / WASD veya kaydırarak taşları hareket ettir. Aynı sayılar birleşir.</p>
+    <div class="board" id="board" aria-label="Oyun tahtası"></div>
+    <div class="actions">
+      <button id="undo" type="button">Geri al</button>
+      <button id="restart" type="button">Yeni oyun</button>
+    </div>
+    <div class="overlay" id="overlay" hidden>
+      <p id="overlay-text">Hamle kalmadı</p>
+      <button id="overlay-restart" type="button">Tekrar oyna</button>
+    </div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
