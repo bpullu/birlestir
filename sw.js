@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma için basit önbellek. Dosyalar değişince sürümü artır.
-const CACHE = 'birlestir-v1';
+const CACHE = 'birlestir-v2';
 const FILES = [
   './',
   './index.html',

@@ -26,50 +26,74 @@ export function addRandomTile(grid, rand = Math.random) {
 }
 
 // Bir satırı sola doğru kaydırıp birleştirir.
+// sources[i]: çıktıdaki i. hücreye gelen taşların orijinal satırdaki indeksleri.
 export function slideRow(row) {
-  const tiles = row.filter((v) => v !== 0);
+  const tiles = [];
+  row.forEach((v, i) => { if (v !== 0) tiles.push({ v, i }); });
   const out = [];
+  const sources = [];
   let gained = 0;
-  for (let i = 0; i < tiles.length; i++) {
-    if (tiles[i] === tiles[i + 1]) {
-      const merged = tiles[i] * 2;
+  for (let k = 0; k < tiles.length; k++) {
+    const next = tiles[k + 1];
+    if (next && tiles[k].v === next.v) {
+      const merged = tiles[k].v * 2;
       out.push(merged);
+      sources.push([tiles[k].i, next.i]);
       gained += merged;
-      i++;
+      k++;
     } else {
-      out.push(tiles[i]);
+      out.push(tiles[k].v);
+      sources.push([tiles[k].i]);
     }
   }
   while (out.length < row.length) out.push(0);
-  return { row: out, gained };
+  return { row: out, gained, sources };
 }
 
-function transpose(grid) {
-  return grid[0].map((_, c) => grid.map((row) => row[c]));
-}
-
-function reverseRows(grid) {
-  return grid.map((row) => row.slice().reverse());
+// Yöne göre "satır" i'nin j. hücresinin tahtadaki [satır, sütun] koordinatı.
+// Her yön, o yöne doğru kaydırmayı "sola kaydırma"ya indirger.
+function coord(i, j, direction, n) {
+  switch (direction) {
+    case 'left': return [i, j];
+    case 'right': return [i, n - 1 - j];
+    case 'up': return [j, i];
+    case 'down': return [n - 1 - j, i];
+    default: throw new Error(`Bilinmeyen yön: ${direction}`);
+  }
 }
 
 // direction: 'left' | 'right' | 'up' | 'down'
+// moves: animasyon için her taşın nereden nereye gittiği ({ from, to, merged }).
 export function move(grid, direction) {
-  let g = cloneGrid(grid);
-  if (direction === 'up' || direction === 'down') g = transpose(g);
-  if (direction === 'right' || direction === 'down') g = reverseRows(g);
-
+  const n = grid.length;
+  const next = emptyGrid(n);
+  const moves = [];
   let gained = 0;
-  g = g.map((row) => {
-    const res = slideRow(row);
+  let moved = false;
+
+  for (let i = 0; i < n; i++) {
+    const line = [];
+    for (let j = 0; j < n; j++) {
+      const [r, c] = coord(i, j, direction, n);
+      line.push(grid[r][c]);
+    }
+    const res = slideRow(line);
     gained += res.gained;
-    return res.row;
-  });
+    res.row.forEach((v, j) => {
+      const [r, c] = coord(i, j, direction, n);
+      next[r][c] = v;
+    });
+    res.sources.forEach((src, j) => {
+      const to = coord(i, j, direction, n);
+      for (const from of src) {
+        const f = coord(i, from, direction, n);
+        if (from !== j) moved = true;
+        moves.push({ from: f, to, merged: src.length > 1 });
+      }
+    });
+  }
 
-  if (direction === 'right' || direction === 'down') g = reverseRows(g);
-  if (direction === 'up' || direction === 'down') g = transpose(g);
-
-  const moved = g.some((row, r) => row.some((v, c) => v !== grid[r][c]));
-  return { grid: g, gained, moved };
+  return { grid: next, gained, moved, moves };
 }
 
 export function canMove(grid) {

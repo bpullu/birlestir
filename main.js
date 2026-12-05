@@ -7,27 +7,76 @@ const overlay = document.getElementById('overlay');
 const overlayText = document.getElementById('overlay-text');
 
 const BEST_KEY = 'birlestir-best';
+const SLIDE_MS = 110; // style.css'teki --slide ile aynı olmalı
 let grid, score, best = Number(localStorage.getItem(BEST_KEY)) || 0;
 let history = [];
 
-function render() {
-  boardEl.innerHTML = '';
+// Arka plandaki boş hücreler bir kez çizilir; taşlar üstteki katmanda hareket eder.
+for (let i = 0; i < SIZE * SIZE; i++) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  boardEl.appendChild(cell);
+}
+const layer = document.createElement('div');
+layer.className = 'tiles';
+boardEl.appendChild(layer);
+
+const key = (r, c) => `${r},${c}`;
+let tileEls = new Map(); // "r,c" -> taş elemanı
+let pending = null; // kayma animasyonu bitince yapılacak son çizim
+
+function place(el, r, c) {
+  el.style.setProperty('--r', r);
+  el.style.setProperty('--c', c);
+}
+
+function makeTile(v, r, c) {
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.dataset.level = Math.min(Math.log2(v), 12);
+  if (v >= 1024) el.classList.add('small');
+  el.textContent = v;
+  place(el, r, c);
+  return el;
+}
+
+// Taşları tahtadaki duruma göre baştan çizer.
+// merged: birleşip büyüyen hücreler, added: yeni gelen taşın hücresi.
+function renderTiles({ merged = new Set(), added = null } = {}) {
+  layer.innerHTML = '';
+  tileEls = new Map();
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const v = grid[r][c];
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      if (v) {
-        cell.classList.add('tile');
-        cell.dataset.level = Math.min(Math.log2(v), 12);
-        cell.textContent = v;
-        if (v >= 1024) cell.classList.add('small');
-      }
-      boardEl.appendChild(cell);
+      if (!v) continue;
+      const el = makeTile(v, r, c);
+      const k = key(r, c);
+      if (merged.has(k)) el.classList.add('merged');
+      if (k === added) el.classList.add('new');
+      layer.appendChild(el);
+      tileEls.set(k, el);
     }
   }
+}
+
+function renderScore() {
   scoreEl.textContent = score;
   bestEl.textContent = best;
+}
+
+function render() {
+  finishAnimation(false);
+  renderTiles();
+  renderScore();
+}
+
+// Süren bir kayma varsa hemen bitirir (hızlı art arda hamlelerde takılmasın).
+function finishAnimation(run = true) {
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const fn = pending.fn;
+  pending = null;
+  if (run) fn();
 }
 
 function start() {
@@ -40,21 +89,47 @@ function start() {
 
 function step(direction) {
   if (!overlay.hidden) return;
+  finishAnimation();
   const res = move(grid, direction);
   if (!res.moved) return;
+
   history.push({ grid: cloneGrid(grid), score });
   if (history.length > 20) history.shift();
-  grid = addRandomTile(res.grid);
+
+  const after = addRandomTile(res.grid);
+  let added = null;
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (after[r][c] && !res.grid[r][c]) added = key(r, c);
+    }
+  }
+  const merged = new Set(res.moves.filter((m) => m.merged).map((m) => key(...m.to)));
+
+  // 1) Mevcut taşları yeni yerlerine kaydır
+  for (const m of res.moves) {
+    const el = tileEls.get(key(...m.from));
+    if (!el) continue;
+    if (m.merged) el.style.zIndex = 1;
+    place(el, ...m.to);
+  }
+
+  grid = after;
   score += res.gained;
   if (score > best) {
     best = score;
     localStorage.setItem(BEST_KEY, best);
   }
-  render();
-  if (!canMove(grid)) {
-    overlayText.textContent = `Hamle kalmadı — skor: ${score}`;
-    overlay.hidden = false;
-  }
+  renderScore();
+
+  // 2) Kayma bitince birleşen taşları göster ve yeni taşı ekle
+  const fn = () => {
+    renderTiles({ merged, added });
+    if (!canMove(grid)) {
+      overlayText.textContent = `Hamle kalmadı — skor: ${score}`;
+      overlay.hidden = false;
+    }
+  };
+  pending = { fn, timer: setTimeout(() => finishAnimation(), SLIDE_MS) };
 }
 
 function undo() {
@@ -94,9 +169,14 @@ boardEl.addEventListener('touchend', (e) => {
   step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
 
-document.getElementById('restart').addEventListener('click', start);
-document.getElementById('overlay-restart').addEventListener('click', start);
-document.getElementById('undo').addEventListener('click', undo);
+// Dokunduktan sonra odak çerçevesi kalmasın ve klavye okları butona gitmesin
+const onTap = (id, fn) => document.getElementById(id).addEventListener('click', (e) => {
+  e.currentTarget.blur();
+  fn();
+});
+onTap('restart', start);
+onTap('overlay-restart', start);
+onTap('undo', undo);
 
 if (matchMedia('(pointer: coarse)').matches) {
   document.getElementById('hint').textContent = 'Parmağınla kaydırarak taşları hareket ettir. Aynı sayılar birleşir.';
